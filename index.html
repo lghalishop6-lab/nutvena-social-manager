@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<title>NUTVENA Social Manager</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#e4eaf2;--navy:#101b35;--blue:#315ee8;--green:#14845b;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1100px)/2))}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#cbd5e1;font-size:13px}
+main{max-width:1100px;margin:22px auto;padding:0 15px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #15284b08}
+.stat b{display:block;font-size:27px;margin-top:4px}.muted,small{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#eaf0ff;color:#2447b8}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d8e0eb;border-radius:9px;background:white;color:var(--ink);font:inherit}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.account{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0}.account:first-child{border-top:0}
+.pill{font-size:12px;border-radius:99px;padding:4px 9px;background:#edf2f8;color:#334155}.pill.tt{background:#f1eafe;color:#6635a6}.pill.fb{background:#e8f0ff;color:#2453bd}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-child{border-top:0}.hidden{display:none}
+.notice{border-right:4px solid #d69a27;background:#fff8e8;padding:12px;border-radius:8px;font-size:13px;line-height:1.7}
+.success{color:var(--green)}.dangerText{color:var(--red)}.empty{text-align:center;padding:20px;color:var(--muted)}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header{padding:18px}.account{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><h1>◈ NUTVENA Social Manager</h1><p>لوحة تنظيم الحسابات والمنشورات — نسخة أولية تعمل من المتصفح</p></header>
+<main>
+<div class="stats">
+ <div class="card stat"><span class="muted">كل الحسابات</span><b id="total">0</b></div>
+ <div class="card stat"><span class="muted">TikTok</span><b id="ttCount">0</b></div>
+ <div class="card stat"><span class="muted">Facebook</span><b id="fbCount">0</b></div>
+</div>
+<div class="notice"><b>تنبيه مهم:</b> هذه النسخة تحفظ أسماء الحسابات وروابطها والمهام على هذا الجهاز فقط. لا تحفظ كلمات المرور أو رموز الدخول، ولا تنفذ إعجابات أو تعليقات أو مشاهدات آلية. النشر الآلي يحتاج ربطاً رسمياً وموافقة المنصة.</div>
+<div class="tabs">
+ <button class="secondary" onclick="show('accounts')">الحسابات</button>
+ <button class="secondary" onclick="show('tasks')">المهام والطابور</button>
+ <button class="secondary" onclick="show('help')">الربط الرسمي</button>
+</div>
+<section id="accounts" class="card">
+ <h2>إضافة حساب</h2>
+ <div class="grid">
+  <div><label>المنصة</label><select id="platform"><option value="TikTok">TikTok</option><option value="Facebook">Facebook</option></select></div>
+  <div><label>اسم الحساب / المعرف</label><input id="handle" placeholder="@username"></div>
+ </div>
+ <label>رابط الحساب</label><input id="profile" type="url" placeholder="https://...">
+ <div class="row" style="margin-top:12px"><button onclick="addAccount()">إضافة الحساب</button><button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('importFile').click()">استيراد</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+ <h3>قائمة الحسابات</h3><div id="accountList"></div>
+</section>
+<section id="tasks" class="card hidden">
+ <h2>إنشاء مهمة محتوى</h2>
+ <label>رابط المنشور أو المحتوى</label><input id="postUrl" type="url" placeholder="https://...">
+ <div class="grid">
+  <div><label>العملية</label><select id="action"><option value="review">فتح المحتوى للمراجعة اليدوية</option><option value="publish">تحضير منشور للنشر الرسمي</option></select></div>
+  <div><label>المنصة</label><select id="taskPlatform"><option>الكل</option><option>TikTok</option><option>Facebook</option></select></div>
+ </div>
+ <label>ملاحظة / نص المنشور (اختياري)</label><textarea id="caption" rows="3" placeholder="اكتب وصف المنشور أو ملاحظاتك"></textarea>
+ <div class="row" style="margin-top:12px"><button onclick="createTasks()">إنشاء مهام للحسابات المحددة</button><button class="secondary" onclick="clearTasks()">مسح الطابور</button></div>
+ <p class="muted">تُنشأ مهمة منفصلة لكل حساب مطابق. افتح الحساب ونفّذ الإجراء بنفسك، ثم علّم المهمة كمكتملة.</p>
+ <h3>طابور المهام</h3><div id="taskList"></div>
+</section>
+<section id="help" class="card hidden">
+ <h2>الربط والنشر الرسمي</h2>
+ <p><b>TikTok:</b> يمكن للنشر المباشر استخدام Content Posting API بعد تسجيل تطبيق مطوّر، والحصول على موافقة نطاق <code>video.publish</code> وتفويض كل مستخدم على حدة. التطبيقات غير المدققة قد يكون نشرها خاصاً فقط. <a href="https://developers.tiktok.com/docs/en/content-posting-api-get-started" target="_blank" rel="noopener">وثائق TikTok الرسمية</a>.</p>
+ <p><b>Facebook الشخصي:</b> واجهات Meta الرسمية لا تتيح النشر الآلي العام على الملفات الشخصية الشخصية مثل صفحات Facebook. لذلك لن نضع أتمتة غير رسمية أو نطلب كلمات مرور الحسابات. يمكن إدارة روابط الحسابات وتجهيز المحتوى وفتحه يدوياً.</p>
+ <p><b>مهم قبل نشر المشروع على GitHub Pages:</b> البيانات في هذه النسخة محفوظة في تخزين المتصفح المحلي؛ ستبقى على نفس المتصفح والجهاز، وقد تختفي عند مسح بيانات الموقع. لا تضع مفاتيح API أو رموز الوصول داخل ملفات GitHub Pages.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+let accounts=load('nv_accounts'),tasks=load('nv_tasks');
+const save=()=>{localStorage.setItem('nv_accounts',JSON.stringify(accounts));localStorage.setItem('nv_tasks',JSON.stringify(tasks));render()};
+function safeUrl(s){try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}}
+function addAccount(){
+ let platform=$('platform').value,handle=$('handle').value.trim(),profile=safeUrl($('profile').value.trim());
+ if(!handle||!profile){alert('أدخل اسم الحساب ورابطاً صحيحاً يبدأ بـ https://');return}
+ if(accounts.some(a=>a.profile===profile)){alert('هذا الرابط مضاف من قبل');return}
+ accounts.push({id:crypto.randomUUID(),platform,handle,profile,created:Date.now()});
+ $('handle').value='';$('profile').value='';save();
+}
+function removeAccount(id){if(confirm('حذف هذا الحساب من القائمة؟')){accounts=accounts.filter(a=>a.id!==id);save()}}
+function createTasks(){
+ const url=safeUrl($('postUrl').value.trim()),platform=$('taskPlatform').value,action=$('action').value,caption=$('caption').value.trim();
+ if(!url){alert('أدخل رابطاً صحيحاً للمحتوى');return}
+ const chosen=accounts.filter(a=>platform==='الكل'||a.platform===platform);
+ if(!chosen.length){alert('أضف حساباً واحداً على الأقل لهذه المنصة');return}
+ chosen.forEach(a=>tasks.push({id:crypto.randomUUID(),accountId:a.id,url,action,caption,status:'pending',created:Date.now()}));
+ save();show('tasks');
+}
+function finishTask(id){let t=tasks.find(x=>x.id===id);if(t){t.status='done';t.finished=Date.now();save()}}
+function openTask(id){let t=tasks.find(x=>x.id===id),a=accounts.find(x=>x.id===t?.accountId);if(!t||!a)return;window.open(a.profile,'_blank','noopener');window.open(t.url,'_blank','noopener')}
+function clearTasks(){if(confirm('مسح جميع المهام؟')){tasks=[];save()}}
+function exportData(){let blob=new Blob([JSON.stringify({accounts,tasks},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nutvena-social-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.accounts)||!Array.isArray(d.tasks))throw 0;accounts=d.accounts;tasks=d.tasks;save();alert('تم استيراد النسخة')}catch{alert('ملف النسخة غير صالح')}};r.readAsText(f)}
+function show(id){['accounts','tasks','help'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function render(){
+ $('total').textContent=accounts.length;$('ttCount').textContent=accounts.filter(a=>a.platform==='TikTok').length;$('fbCount').textContent=accounts.filter(a=>a.platform==='Facebook').length;
+ $('accountList').innerHTML=accounts.length?accounts.map(a=>`<div class="account"><div><b>${esc(a.handle)}</b> <span class="pill ${a.platform==='TikTok'?'tt':'fb'}">${a.platform}</span><br><small>${esc(a.profile)}</small></div><button class="danger" onclick="removeAccount('${a.id}')">حذف</button></div>`).join(''):'<div class="empty">لم تتم إضافة حسابات بعد</div>';
+ $('taskList').innerHTML=tasks.length?tasks.slice().reverse().map(t=>{let a=accounts.find(x=>x.id===t.accountId),done=t.status==='done';return `<div class="task"><div class="row"><b>${esc(a?.handle||'حساب محذوف')}</b><span class="pill">${done?'مكتملة':'بانتظارك'}</span></div><small>${t.action==='review'?'مراجعة يدوية':'تحضير للنشر الرسمي'} · ${esc(t.url)}</small><div class="row" style="margin-top:8px"><button class="secondary" onclick="openTask('${t.id}')">فتح الحساب والرابط</button><button ${done?'disabled':''} onclick="finishTask('${t.id}')">تمت المهمة</button></div></div>`}).join(''):'<div class="empty">لا توجد مهام في الطابور</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
